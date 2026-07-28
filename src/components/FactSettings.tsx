@@ -1,6 +1,7 @@
 import { Loader2, Wand2 } from "lucide-react";
 import { useState } from "react";
 
+import { TopicSearch } from "@/components/TopicSearch";
 import { NICHE_LABELS, TONES, type Prefs, type Tone } from "@/lib/facts-store";
 
 type Props = {
@@ -10,14 +11,6 @@ type Props = {
   loading?: boolean;
   submitLabel?: string;
 };
-
-const SUGGESTIONS = [
-  "Deep-sea bioluminescence",
-  "Medieval bread laws",
-  "F1 tyre strategy",
-  "Typeface history",
-  "Fungal networks",
-];
 
 export function FactSettings({ value, onChange, onSubmit, loading, submitLabel }: Props) {
   const [topic, setTopic] = useState(value.topic);
@@ -34,34 +27,15 @@ export function FactSettings({ value, onChange, onSubmit, loading, submitLabel }
       }}
       className="surface-glass mx-auto w-full max-w-sm space-y-7 rounded-4xl p-6 sm:p-8"
     >
-      <div>
-        <label htmlFor="topic" className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
-          Topic
-        </label>
-        <input
-          id="topic"
-          value={topic}
-          onChange={(e) => setTopic(e.target.value)}
-          onBlur={() => commit({})}
-          placeholder="e.g. Antarctic lichens"
-          className="mt-2 w-full rounded-2xl border border-input bg-card/60 px-4 py-3 text-base outline-none transition-shadow placeholder:text-muted-foreground focus:glow-ring"
-        />
-        <div className="mt-3 flex flex-wrap gap-2">
-          {SUGGESTIONS.map((s) => (
-            <button
-              key={s}
-              type="button"
-              onClick={() => {
-                setTopic(s);
-                commit({ topic: s });
-              }}
-              className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-            >
-              {s}
-            </button>
-          ))}
-        </div>
-      </div>
+      <TopicSearch
+        value={topic}
+        onChange={(t) => setTopic(t)}
+        onPick={(t) => {
+          setTopic(t);
+          onChange({ ...value, topic: t });
+        }}
+      />
+
 
       <div>
         <div className="flex items-baseline justify-between">

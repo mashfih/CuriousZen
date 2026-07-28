@@ -27,17 +27,17 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Lockscreen Facts — daily niche facts and quizzes" },
+      { title: "CuriousZen" },
       {
         name: "description",
         content:
           "Search any topic, dial the niche level from broad to nichest, pick playful, plain, comedic or interactive, then read or quiz yourself — installable and offline-ready.",
       },
-      { property: "og:title", content: "Lockscreen Facts — daily niche facts and quizzes" },
+      { property: "og:title", content: "CuriousZen" },
       {
         property: "og:description",
         content:
-          "Daily facts and quizzes on any topic, tuned from broad to nichest, installable as a lock-screen style app.",
+          "Search any topic, dial the niche level from broad to nichest, pick playful, plain, comedic or interactive, then read or quiz yourself — installable and offline-ready.",
       },
     ],
   }),

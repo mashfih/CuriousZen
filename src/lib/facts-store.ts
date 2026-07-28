@@ -13,10 +13,23 @@ export type Fact = {
   tag: string;
 };
 
+export type QuizQuestion = {
+  question: string;
+  options: string[];
+  answerIndex: number;
+  explanation: string;
+};
+
 export type DailyBatch = {
   date: string;
   prefsKey: string;
   facts: Fact[];
+};
+
+export type QuizBatch = {
+  date: string;
+  prefsKey: string;
+  questions: QuizQuestion[];
 };
 
 export const TONES: { value: Tone; label: string; blurb: string }[] = [
@@ -36,35 +49,35 @@ export const NICHE_LABELS = [
 
 const PREFS_KEY = "lsf.prefs.v1";
 const BATCH_KEY = "lsf.batch.v1";
+const QUIZ_KEY = "lsf.quiz.v1";
 
 export const todayKey = () => new Date().toISOString().slice(0, 10);
 
 export const prefsKey = (p: Prefs) => `${p.topic}|${p.nicheLevel}|${p.tone}|${p.count}`;
 
-export function loadPrefs(): Prefs | null {
+function read<T>(key: string): T | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(PREFS_KEY);
-    return raw ? (JSON.parse(raw) as Prefs) : null;
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : null;
   } catch {
     return null;
   }
 }
 
-export function savePrefs(p: Prefs) {
-  window.localStorage.setItem(PREFS_KEY, JSON.stringify(p));
-}
-
-export function loadBatch(): DailyBatch | null {
-  if (typeof window === "undefined") return null;
+function write(key: string, value: unknown) {
   try {
-    const raw = window.localStorage.getItem(BATCH_KEY);
-    return raw ? (JSON.parse(raw) as DailyBatch) : null;
+    window.localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    return null;
+    /* storage full or unavailable */
   }
 }
 
-export function saveBatch(b: DailyBatch) {
-  window.localStorage.setItem(BATCH_KEY, JSON.stringify(b));
-}
+export const loadPrefs = () => read<Prefs>(PREFS_KEY);
+export const savePrefs = (p: Prefs) => write(PREFS_KEY, p);
+
+export const loadBatch = () => read<DailyBatch>(BATCH_KEY);
+export const saveBatch = (b: DailyBatch) => write(BATCH_KEY, b);
+
+export const loadQuiz = () => read<QuizBatch>(QUIZ_KEY);
+export const saveQuiz = (q: QuizBatch) => write(QUIZ_KEY, q);

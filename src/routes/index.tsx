@@ -137,7 +137,7 @@ function Index() {
           <FactSettings
             value={prefs}
             onChange={setPrefs}
-            onSubmit={() => run()}
+            onSubmit={(p) => run(p)}
             loading={mutation.isPending}
             submitLabel={facts.length ? "Apply & regenerate" : undefined}
           />

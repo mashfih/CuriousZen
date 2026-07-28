@@ -6,7 +6,7 @@ import { NICHE_LABELS, TONES, type Prefs, type Tone } from "@/lib/facts-store";
 type Props = {
   value: Prefs;
   onChange: (p: Prefs) => void;
-  onSubmit: () => void;
+  onSubmit: (p: Prefs) => void;
   loading?: boolean;
   submitLabel?: string;
 };
@@ -28,8 +28,9 @@ export function FactSettings({ value, onChange, onSubmit, loading, submitLabel }
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        onChange({ ...value, topic });
-        onSubmit();
+        const next = { ...value, topic };
+        onChange(next);
+        onSubmit(next);
       }}
       className="surface-glass mx-auto w-full max-w-sm space-y-7 rounded-4xl p-6 sm:p-8"
     >

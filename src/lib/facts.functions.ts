@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { generateText, Output, NoObjectGeneratedError } from "ai";
+import { generateText } from "ai";
 import { z } from "zod";
 
 import { createLovableAiGatewayProvider } from "./ai-gateway.server";
@@ -11,6 +11,8 @@ const InputSchema = z.object({
   count: z.number().min(1).max(12),
   avoid: z.array(z.string()).optional(),
 });
+
+type Fact = { headline: string; body: string; tag: string };
 
 const OutputSchema = z.object({
   facts: z.array(

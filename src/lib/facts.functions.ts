@@ -59,24 +59,37 @@ export const generateFacts = createServerFn({ method: "POST" })
       .filter(Boolean)
       .join("\n");
 
-    try {
-      const { output } = await generateText({
-        model: gateway("google/gemini-3.6-flash"),
-        system:
-          "You are a curator of extremely well-chosen, verifiable facts for a lock-screen widget. You never invent facts.",
-        prompt,
-        output: Output.object({ schema: OutputSchema }),
-      });
-      return { facts: output.facts.slice(0, data.count) };
-    } catch (error) {
-      if (NoObjectGeneratedError.isInstance(error) && error.text) {
-        try {
-          const parsed = OutputSchema.parse(JSON.parse(error.text));
-          return { facts: parsed.facts.slice(0, data.count) };
-        } catch {
-          /* fall through */
-        }
-      }
-      throw error;
-    }
+    const { text } = await generateText({
+      model: gateway("google/gemini-3.6-flash"),
+      system:
+        "You are a curator of extremely well-chosen, verifiable facts for a lock-screen widget. You never invent facts. You reply with raw JSON only: {\"facts\":[{\"headline\":string,\"body\":string,\"tag\":string}]}",
+      prompt,
+    });
+
+    const facts = parseFacts(text);
+    if (!facts.length) throw new Error("No facts returned");
+    return { facts: facts.slice(0, data.count) };
   });
+
+function parseFacts(text: string): Fact[] {
+  const cleaned = text
+    .replace(/```json/gi, "```")
+    .split("```")
+    .map((chunk) => chunk.trim())
+    .filter(Boolean);
+  const candidates = [text, ...cleaned];
+
+  for (const candidate of candidates) {
+    const start = candidate.indexOf("{");
+    const end = candidate.lastIndexOf("}");
+    if (start === -1 || end <= start) continue;
+    try {
+      const parsed = OutputSchema.safeParse(JSON.parse(candidate.slice(start, end + 1)));
+      if (parsed.success) return parsed.data.facts;
+    } catch {
+      /* try next candidate */
+    }
+  }
+  return [];
+}
+

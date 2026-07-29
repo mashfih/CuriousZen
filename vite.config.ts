@@ -22,11 +22,12 @@ export default defineConfig({
         filename: "sw.js",
         outDir: "dist/client",
         devOptions: { enabled: false },
-        includeAssets: ["favicon.ico", "apple-touch-icon.png"],
+        includeAssets: ["favicon.png", "apple-touch-icon.png"],
         manifest: {
-          name: "Lockscreen Facts",
-          short_name: "Facts",
+          name: "CuriousZen",
+          short_name: "CuriousZen",
           description: "Daily niche facts and quizzes, tuned to your topic and voice.",
+
           start_url: "/",
           scope: "/",
           display: "standalone",

@@ -94,7 +94,7 @@ export function FactSettings({ value, onChange, onSubmit, loading, submitLabel }
         <input
           type="range"
           min={1}
-          max={12}
+          max={32}
           step={1}
           value={value.count}
           onChange={(e) => commit({ count: Number(e.target.value) })}

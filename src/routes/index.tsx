@@ -1,15 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useMutation } from "@tanstack/react-query";
-import { Brain, Lock, RefreshCw, Settings2 } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Brain, Lock, Palette, RefreshCw, Settings2, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast, Toaster } from "sonner";
 
+import { AccountPanel } from "@/components/AccountPanel";
+import { AppearancePicker } from "@/components/AppearancePicker";
 import { FactSettings } from "@/components/FactSettings";
 import { InstallPrompt, OfflineBanner, useOnline } from "@/components/InstallPrompt";
 import { LockScreen } from "@/components/LockScreen";
 import { QuizMode } from "@/components/QuizMode";
+import { useSession } from "@/hooks/use-session";
+import {
+  applyAppearance,
+  loadAppearance,
+  DEFAULT_APPEARANCE,
+  type Appearance,
+} from "@/lib/appearance";
 import { generateFacts, generateQuiz } from "@/lib/facts.functions";
+import { fetchSeenFacts, recordSeenFacts } from "@/lib/history";
 import {
   loadBatch,
   loadPrefs,
@@ -24,21 +34,16 @@ import {
   type QuizQuestion,
 } from "@/lib/facts-store";
 
+const DESCRIPTION =
+  "Pick a topic, dial the niche level from broad to nichest, choose your voice, theme and font, then read or quiz yourself — up to 32 facts a day, saved to your history.";
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "CuriousZen" },
-      {
-        name: "description",
-        content:
-          "Search any topic, dial the niche level from broad to nichest, pick playful, plain, comedic or interactive, then read or quiz yourself — installable and offline-ready.",
-      },
-      { property: "og:title", content: "CuriousZen" },
-      {
-        property: "og:description",
-        content:
-          "Search any topic, dial the niche level from broad to nichest, pick playful, plain, comedic or interactive, then read or quiz yourself — installable and offline-ready.",
-      },
+      { title: "CuriousZen — Niche facts for your home screen" },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:title", content: "CuriousZen — Niche facts for your home screen" },
+      { property: "og:description", content: DESCRIPTION },
     ],
   }),
   component: Index,
@@ -55,10 +60,19 @@ function Index() {
   const [index, setIndex] = useState(0);
   const [mode, setMode] = useState<Mode>("facts");
   const [showSettings, setShowSettings] = useState(true);
+  const [showAppearance, setShowAppearance] = useState(false);
+  const [showAccount, setShowAccount] = useState(false);
+  const [appearance, setAppearance] = useState<Appearance>(DEFAULT_APPEARANCE);
   const [hydrated, setHydrated] = useState(false);
   const online = useOnline();
+  const { user } = useSession();
+  const qc = useQueryClient();
 
   useEffect(() => {
+    const a = loadAppearance();
+    setAppearance(a);
+    applyAppearance(a);
+
     const saved = loadPrefs();
     if (saved) setPrefs(saved);
     const batch = loadBatch();
@@ -75,6 +89,17 @@ function Index() {
     setHydrated(true);
   }, []);
 
+  const changeAppearance = (a: Appearance) => {
+    setAppearance(a);
+    applyAppearance(a);
+  };
+
+  const seenQuery = useQuery({
+    queryKey: ["seen-facts"],
+    queryFn: () => fetchSeenFacts(),
+    enabled: !!user,
+  });
+
   const runFacts = useServerFn(generateFacts);
   const runQuiz = useServerFn(generateQuiz);
 
@@ -86,15 +111,26 @@ function Index() {
           nicheLevel: p.nicheLevel,
           tone: p.tone,
           count: p.count,
-          avoid: facts.map((f) => f.headline),
+          avoid: [
+            ...facts.map((f) => f.headline),
+            ...(seenQuery.data ?? []).slice(0, 120).map((f) => f.headline),
+          ],
         },
       }),
-    onSuccess: (res, p) => {
+    onSuccess: async (res, p) => {
       setFacts(res.facts);
       setIndex(0);
       setShowSettings(false);
       savePrefs(p);
       saveBatch({ date: todayKey(), prefsKey: prefsKey(p), facts: res.facts });
+      if (user) {
+        try {
+          await recordSeenFacts(user.id, p.topic.trim(), res.facts);
+          qc.invalidateQueries({ queryKey: ["seen-facts"] });
+        } catch {
+          /* history is best-effort */
+        }
+      }
     },
     onError: () =>
       toast.error(
@@ -144,10 +180,34 @@ function Index() {
 
   return (
     <main className="min-h-screen px-4 py-10 sm:py-16">
-      <Toaster theme="dark" position="top-center" />
+      <Toaster position="top-center" />
 
       <header className="mx-auto max-w-sm text-center">
-        <h1 className="font-display text-4xl leading-tight sm:text-5xl">Lockscreen Facts</h1>
+        <div className="flex items-center justify-end gap-2">
+          <button
+            type="button"
+            aria-label="Themes and fonts"
+            onClick={() => {
+              setShowAppearance((v) => !v);
+              setShowAccount(false);
+            }}
+            className="grid size-9 place-items-center rounded-full border border-border transition-colors hover:bg-secondary"
+          >
+            <Palette className="size-4" />
+          </button>
+          <button
+            type="button"
+            aria-label="Account and history"
+            onClick={() => {
+              setShowAccount((v) => !v);
+              setShowAppearance(false);
+            }}
+            className="grid size-9 place-items-center rounded-full border border-border transition-colors hover:bg-secondary"
+          >
+            <UserRound className="size-4" />
+          </button>
+        </div>
+        <h1 className="mt-2 font-display text-4xl leading-tight sm:text-5xl">CuriousZen</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
           One topic, dialled from broad to nichest, in the voice you like — read it, or take the
           quiz.
@@ -155,6 +215,18 @@ function Index() {
       </header>
 
       <OfflineBanner />
+
+      {showAppearance && (
+        <div className="mt-6">
+          <AppearancePicker value={appearance} onChange={changeAppearance} />
+        </div>
+      )}
+
+      {showAccount && (
+        <div className="mt-6">
+          <AccountPanel userId={user?.id ?? null} onClose={() => setShowAccount(false)} />
+        </div>
+      )}
 
       <div className="mx-auto mt-6 flex w-full max-w-sm rounded-2xl border border-border p-1">
         {(
@@ -240,7 +312,9 @@ function Index() {
       <InstallPrompt />
 
       <footer className="mx-auto mt-12 max-w-sm text-center text-xs text-muted-foreground">
-        Your topic, voice and daily count are saved on this device and stay readable offline.
+        {user
+          ? "Your history syncs to your account — clear it any time from the account panel."
+          : "Your topic, voice and look are saved on this device. Add a username to keep your fact history."}
       </footer>
     </main>
   );

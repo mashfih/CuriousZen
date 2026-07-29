@@ -79,14 +79,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "CuriousZen" },
       { name: "description", content: "Search any topic, dial the niche level from broad to nichest, pick playful, plain, comedic or interactive, then read or quiz yourself — installable and offline-ready." },
-      { name: "author", content: "Lockscreen Facts" },
+      { name: "author", content: "CuriousZen" },
       { property: "og:title", content: "CuriousZen" },
       { property: "og:description", content: "Search any topic, dial the niche level from broad to nichest, pick playful, plain, comedic or interactive, then read or quiz yourself — installable and offline-ready." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "theme-color", content: "#0b0e1a" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-title", content: "Facts" },
+      { name: "apple-mobile-web-app-title", content: "CuriousZen" },
+
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "twitter:title", content: "CuriousZen" },
       { name: "twitter:description", content: "Search any topic, dial the niche level from broad to nichest, pick playful, plain, comedic or interactive, then read or quiz yourself — installable and offline-ready." },
@@ -102,10 +103,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Lora:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap",
       },
+      { rel: "icon", type: "image/png", href: "/favicon.png" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "manifest", href: "/manifest.webmanifest" },
+
     ],
   }),
 

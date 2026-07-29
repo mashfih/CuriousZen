@@ -92,10 +92,10 @@ export function InstallPrompt() {
 
       <p className="text-[11px] uppercase tracking-[0.2em] text-gold">Pin it</p>
       <h2 className="mt-2 font-display text-xl leading-snug">
-        Add Lockscreen Facts to your home screen
+        Add CuriousZen to your home screen
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        It opens full-screen like a widget, keeps your topic, and still shows today's facts offline.
+        It opens full-screen like a widget from your home screen — and on iOS you can add it to your Lock Screen too. Keeps your topic and still shows today's facts offline.
       </p>
 
       {deferred ? (

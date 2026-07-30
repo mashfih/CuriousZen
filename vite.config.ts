@@ -24,6 +24,7 @@ export default defineConfig({
         devOptions: { enabled: false },
         includeAssets: ["favicon.png", "apple-touch-icon.png"],
         manifest: {
+          id: "/?source=pwa",
           name: "CuriousZen",
           short_name: "CuriousZen",
           description: "Daily niche facts and quizzes, tuned to your topic and voice.",

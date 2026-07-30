@@ -1,5 +1,6 @@
 export type ThemeId = "midnight" | "aurora" | "sakura" | "forest" | "sunset" | "paper";
 export type FontId = "serif" | "geometric" | "mono" | "editorial" | "rounded";
+export type ModeId = "dark" | "light";
 
 export const THEMES: { id: ThemeId; label: string; swatch: string[] }[] = [
   { id: "midnight", label: "Midnight", swatch: ["#141a2e", "#f2c46d", "#5fb3c9"] },
@@ -18,11 +19,11 @@ export const FONTS: { id: FontId; label: string; preview: string }[] = [
   { id: "rounded", label: "Rounded", preview: "Space Grotesk" },
 ];
 
-export type Appearance = { theme: ThemeId; font: FontId };
+export type Appearance = { theme: ThemeId; font: FontId; mode: ModeId };
 
 const KEY = "czen.appearance.v1";
 
-export const DEFAULT_APPEARANCE: Appearance = { theme: "midnight", font: "serif" };
+export const DEFAULT_APPEARANCE: Appearance = { theme: "midnight", font: "serif", mode: "dark" };
 
 export function loadAppearance(): Appearance {
   if (typeof window === "undefined") return DEFAULT_APPEARANCE;
@@ -39,6 +40,7 @@ export function applyAppearance(a: Appearance) {
   if (typeof document === "undefined") return;
   document.documentElement.dataset.theme = a.theme;
   document.documentElement.dataset.font = a.font;
+  document.documentElement.dataset.mode = a.mode;
   try {
     window.localStorage.setItem(KEY, JSON.stringify(a));
   } catch {

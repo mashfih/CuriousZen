@@ -74,31 +74,47 @@ export function LockScreen({ facts, index, onIndexChange, loading, topic }: Prop
         )}
       </div>
 
-      <div className="mt-5 flex items-center justify-between">
+      <div className="mt-5 flex items-center gap-3">
         <button
           type="button"
           aria-label="Previous fact"
           disabled={index <= 0}
           onClick={() => onIndexChange(index - 1)}
-          className="grid size-10 place-items-center rounded-full border border-border transition-colors hover:bg-secondary disabled:opacity-30"
+          className="grid size-10 shrink-0 place-items-center rounded-full border border-border transition-colors hover:bg-secondary disabled:opacity-30"
         >
           <ChevronLeft className="size-4" />
         </button>
 
-        <div className="flex gap-1.5">
-          {facts.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              aria-label={`Fact ${i + 1}`}
-              onClick={() => onIndexChange(i)}
-              className={
-                i === index
-                  ? "h-1.5 w-6 rounded-full bg-primary transition-all"
-                  : "h-1.5 w-1.5 rounded-full bg-muted transition-all"
-              }
-            />
-          ))}
+        <div className="min-w-0 flex-1">
+          {facts.length > 10 ? (
+            <div className="flex items-center gap-2">
+              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                <div
+                  className="h-full rounded-full bg-primary transition-all"
+                  style={{ width: `${((index + 1) / facts.length) * 100}%` }}
+                />
+              </div>
+              <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
+                {index + 1}/{facts.length}
+              </span>
+            </div>
+          ) : (
+            <div className="flex flex-wrap justify-center gap-1.5">
+              {facts.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  aria-label={`Fact ${i + 1}`}
+                  onClick={() => onIndexChange(i)}
+                  className={
+                    i === index
+                      ? "h-1.5 w-6 rounded-full bg-primary transition-all"
+                      : "h-1.5 w-1.5 rounded-full bg-muted transition-all"
+                  }
+                />
+              ))}
+            </div>
+          )}
         </div>
 
         <button
@@ -106,11 +122,12 @@ export function LockScreen({ facts, index, onIndexChange, loading, topic }: Prop
           aria-label="Next fact"
           disabled={index >= facts.length - 1}
           onClick={() => onIndexChange(index + 1)}
-          className="grid size-10 place-items-center rounded-full border border-border transition-colors hover:bg-secondary disabled:opacity-30"
+          className="grid size-10 shrink-0 place-items-center rounded-full border border-border transition-colors hover:bg-secondary disabled:opacity-30"
         >
           <ChevronRight className="size-4" />
         </button>
       </div>
+
     </div>
   );
 }

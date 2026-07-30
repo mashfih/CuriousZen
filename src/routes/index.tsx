@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Brain, Lock, Palette, RefreshCw, Settings2, UserRound } from "lucide-react";
+import { Brain, Flame, Lock, Palette, RefreshCw, Settings2, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast, Toaster } from "sonner";
 
@@ -11,6 +11,8 @@ import { FactSettings } from "@/components/FactSettings";
 import { InstallPrompt, OfflineBanner, useOnline } from "@/components/InstallPrompt";
 import { LockScreen } from "@/components/LockScreen";
 import { QuizMode } from "@/components/QuizMode";
+import { StreakPanel } from "@/components/StreakPanel";
+import { StudioPanel, WelcomeOverlay } from "@/components/StudioPanel";
 import { useSession } from "@/hooks/use-session";
 import {
   applyAppearance,
@@ -20,6 +22,8 @@ import {
 } from "@/lib/appearance";
 import { generateFacts, generateQuiz } from "@/lib/facts.functions";
 import { fetchSeenFacts, recordSeenFacts } from "@/lib/history";
+import { loadReminder, maybeFireDailyReminder } from "@/lib/notifications";
+import { addFactsRead, addQuizTaken, registerVisit } from "@/lib/streaks";
 import {
   loadBatch,
   loadPrefs,
@@ -62,6 +66,8 @@ function Index() {
   const [showSettings, setShowSettings] = useState(true);
   const [showAppearance, setShowAppearance] = useState(false);
   const [showAccount, setShowAccount] = useState(false);
+  const [showStreaks, setShowStreaks] = useState(false);
+  const [showStudio, setShowStudio] = useState(false);
   const [appearance, setAppearance] = useState<Appearance>(DEFAULT_APPEARANCE);
   const [hydrated, setHydrated] = useState(false);
   const online = useOnline();
@@ -86,6 +92,8 @@ function Index() {
     if (saved && quiz && quiz.date === todayKey() && quiz.prefsKey === prefsKey(saved)) {
       setQuestions(quiz.questions);
     }
+    registerVisit();
+    maybeFireDailyReminder(loadReminder());
     setHydrated(true);
   }, []);
 
@@ -120,6 +128,7 @@ function Index() {
     onSuccess: async (res, p) => {
       setFacts(res.facts);
       setIndex(0);
+      addFactsRead(res.facts.length);
       setShowSettings(false);
       savePrefs(p);
       saveBatch({ date: todayKey(), prefsKey: prefsKey(p), facts: res.facts });
@@ -153,6 +162,7 @@ function Index() {
       }),
     onSuccess: (res, p) => {
       setQuestions(res.questions);
+      addQuizTaken();
       savePrefs(p);
       saveQuiz({ date: todayKey(), prefsKey: prefsKey(p), questions: res.questions });
     },
@@ -181,6 +191,7 @@ function Index() {
   return (
     <main className="min-h-screen px-4 py-10 sm:py-16">
       <Toaster position="top-center" />
+      <WelcomeOverlay />
 
       <header className="mx-auto max-w-sm text-center">
         <div className="flex items-center justify-end gap-2">
@@ -190,6 +201,8 @@ function Index() {
             onClick={() => {
               setShowAppearance((v) => !v);
               setShowAccount(false);
+              setShowStreaks(false);
+              setShowStudio(false);
             }}
             className="grid size-9 place-items-center rounded-full border border-border transition-colors hover:bg-secondary"
           >
@@ -197,10 +210,25 @@ function Index() {
           </button>
           <button
             type="button"
+            aria-label="Streaks and badges"
+            onClick={() => {
+              setShowStreaks((v) => !v);
+              setShowAppearance(false);
+              setShowAccount(false);
+              setShowStudio(false);
+            }}
+            className="grid size-9 place-items-center rounded-full border border-border transition-colors hover:bg-secondary"
+          >
+            <Flame className="size-4" />
+          </button>
+          <button
+            type="button"
             aria-label="Account and history"
             onClick={() => {
               setShowAccount((v) => !v);
               setShowAppearance(false);
+              setShowStreaks(false);
+              setShowStudio(false);
             }}
             className="grid size-9 place-items-center rounded-full border border-border transition-colors hover:bg-secondary"
           >
@@ -219,6 +247,18 @@ function Index() {
       {showAppearance && (
         <div className="mt-6">
           <AppearancePicker value={appearance} onChange={changeAppearance} />
+        </div>
+      )}
+
+      {showStreaks && (
+        <div className="mt-6">
+          <StreakPanel userId={user?.id ?? null} onClose={() => setShowStreaks(false)} />
+        </div>
+      )}
+
+      {showStudio && (
+        <div className="mt-6">
+          <StudioPanel onClose={() => setShowStudio(false)} />
         </div>
       )}
 
@@ -311,7 +351,19 @@ function Index() {
 
       <InstallPrompt />
 
-      <footer className="mx-auto mt-12 max-w-sm text-center text-xs text-muted-foreground">
+      <footer className="mx-auto mt-12 max-w-sm space-y-3 text-center text-xs text-muted-foreground">
+        <button
+          type="button"
+          onClick={() => {
+            setShowStudio((v) => !v);
+            setShowAppearance(false);
+            setShowAccount(false);
+            setShowStreaks(false);
+          }}
+          className="underline-offset-4 hover:underline"
+        >
+          A note from the studio
+        </button>
         {user
           ? "Your history syncs to your account — clear it any time from the account panel."
           : "Your topic, voice and look are saved on this device. Add a username to keep your fact history."}

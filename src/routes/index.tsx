@@ -189,51 +189,23 @@ function Index() {
   const hasContent = mode === "quiz" ? questions.length > 0 : facts.length > 0;
 
   return (
-    <main className="min-h-screen px-4 py-10 sm:py-16">
+    <main className="min-h-screen px-4 py-4 sm:py-6">
       <Toaster position="top-center" />
       <WelcomeOverlay />
 
       <header className="mx-auto max-w-sm text-center">
         <div className="flex items-center justify-end gap-2">
-          <button
-            type="button"
-            aria-label="Themes and fonts"
-            onClick={() => {
-              setShowAppearance((v) => !v);
-              setShowAccount(false);
-              setShowStreaks(false);
-              setShowStudio(false);
-            }}
-            className="grid size-9 place-items-center rounded-full border border-border transition-colors hover:bg-secondary"
-          >
-            <Palette className="size-4" />
-          </button>
-          <button
-            type="button"
-            aria-label="Streaks and badges"
-            onClick={() => {
-              setShowStreaks((v) => !v);
-              setShowAppearance(false);
-              setShowAccount(false);
-              setShowStudio(false);
-            }}
-            className="grid size-9 place-items-center rounded-full border border-border transition-colors hover:bg-secondary"
-          >
-            <Flame className="size-4" />
-          </button>
-          <button
-            type="button"
-            aria-label="Account and history"
-            onClick={() => {
-              setShowAccount((v) => !v);
-              setShowAppearance(false);
-              setShowStreaks(false);
-              setShowStudio(false);
-            }}
-            className="grid size-9 place-items-center rounded-full border border-border transition-colors hover:bg-secondary"
-          >
-            <UserRound className="size-4" />
-          </button>
+          {STUDIO_TABS.filter((t) => t.value !== "note").map(({ value, label, icon: Icon }) => (
+            <button
+              key={value}
+              type="button"
+              aria-label={label}
+              onClick={() => openStudio(value)}
+              className="grid size-9 place-items-center rounded-full border border-border transition-colors hover:bg-secondary"
+            >
+              <Icon className="size-4" />
+            </button>
+          ))}
         </div>
         <h1 className="mt-2 font-display text-4xl leading-tight sm:text-5xl">CuriousZen</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
@@ -244,29 +216,19 @@ function Index() {
 
       <OfflineBanner />
 
-      {showAppearance && (
-        <div className="mt-6">
-          <AppearancePicker value={appearance} onChange={changeAppearance} />
-        </div>
-      )}
-
-      {showStreaks && (
-        <div className="mt-6">
-          <StreakPanel userId={user?.id ?? null} onClose={() => setShowStreaks(false)} />
-        </div>
-      )}
-
       {showStudio && (
         <div className="mt-6">
-          <StudioPanel onClose={() => setShowStudio(false)} />
+          <StudioPanel
+            userId={user?.id ?? null}
+            tab={studioTab}
+            onTabChange={setStudioTab}
+            appearance={appearance}
+            onAppearanceChange={changeAppearance}
+            onClose={() => setShowStudio(false)}
+          />
         </div>
       )}
 
-      {showAccount && (
-        <div className="mt-6">
-          <AccountPanel userId={user?.id ?? null} onClose={() => setShowAccount(false)} />
-        </div>
-      )}
 
       <div className="mx-auto mt-6 flex w-full max-w-sm rounded-2xl border border-border p-1">
         {(

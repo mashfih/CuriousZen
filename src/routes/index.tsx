@@ -1,19 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Brain, Flame, Lock, Palette, RefreshCw, Settings2, UserRound } from "lucide-react";
+import { Brain, Lock, RefreshCw, Settings2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast, Toaster } from "sonner";
 
-import { AccountPanel } from "@/components/AccountPanel";
-import { AppearancePicker } from "@/components/AppearancePicker";
 import { FactSettings } from "@/components/FactSettings";
 import { InstallPrompt, OfflineBanner, useOnline } from "@/components/InstallPrompt";
 import { LockScreen } from "@/components/LockScreen";
 import { QuizMode } from "@/components/QuizMode";
-import { StreakPanel } from "@/components/StreakPanel";
-import { StudioPanel, WelcomeOverlay } from "@/components/StudioPanel";
+import {
+  StudioPanel,
+  STUDIO_TABS,
+  WelcomeOverlay,
+  type StudioTab,
+} from "@/components/StudioPanel";
 import { useSession } from "@/hooks/use-session";
+
 import {
   applyAppearance,
   loadAppearance,

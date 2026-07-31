@@ -104,6 +104,12 @@ function Index() {
     applyAppearance(a);
   };
 
+  const openStudio = (tab: StudioTab) => {
+    setStudioTab(tab);
+    setShowStudio((v) => (studioTab === tab ? !v : true));
+  };
+
+
   const seenQuery = useQuery({
     queryKey: ["seen-facts"],
     queryFn: () => fetchSeenFacts(),

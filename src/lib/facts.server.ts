@@ -121,7 +121,10 @@ export async function generateFactsCore(data: {
     system:
       'You are a curator of extremely well-chosen, verifiable facts for a lock-screen widget. You never invent facts. You reply with raw JSON only: {"facts":[{"headline":string,"body":string,"tag":string}]}',
     prompt,
+  }).catch((error) => {
+    throw friendlyAiError(error);
   });
+
 
   const parsed = extractJson(text, FactsSchema);
   if (!parsed?.facts.length) throw new Error("No facts returned");

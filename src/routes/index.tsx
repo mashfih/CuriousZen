@@ -1,19 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Brain, Flame, Lock, Palette, RefreshCw, Settings2, UserRound } from "lucide-react";
+import { Brain, Lock, RefreshCw, Settings2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast, Toaster } from "sonner";
 
-import { AccountPanel } from "@/components/AccountPanel";
-import { AppearancePicker } from "@/components/AppearancePicker";
 import { FactSettings } from "@/components/FactSettings";
 import { InstallPrompt, OfflineBanner, useOnline } from "@/components/InstallPrompt";
 import { LockScreen } from "@/components/LockScreen";
 import { QuizMode } from "@/components/QuizMode";
-import { StreakPanel } from "@/components/StreakPanel";
-import { StudioPanel, WelcomeOverlay } from "@/components/StudioPanel";
+import {
+  StudioPanel,
+  STUDIO_TABS,
+  WelcomeOverlay,
+  type StudioTab,
+} from "@/components/StudioPanel";
 import { useSession } from "@/hooks/use-session";
+
 import {
   applyAppearance,
   loadAppearance,
@@ -64,10 +67,9 @@ function Index() {
   const [index, setIndex] = useState(0);
   const [mode, setMode] = useState<Mode>("facts");
   const [showSettings, setShowSettings] = useState(true);
-  const [showAppearance, setShowAppearance] = useState(false);
-  const [showAccount, setShowAccount] = useState(false);
-  const [showStreaks, setShowStreaks] = useState(false);
   const [showStudio, setShowStudio] = useState(false);
+  const [studioTab, setStudioTab] = useState<StudioTab>("account");
+
   const [appearance, setAppearance] = useState<Appearance>(DEFAULT_APPEARANCE);
   const [hydrated, setHydrated] = useState(false);
   const online = useOnline();
@@ -101,6 +103,12 @@ function Index() {
     setAppearance(a);
     applyAppearance(a);
   };
+
+  const openStudio = (tab: StudioTab) => {
+    setStudioTab(tab);
+    setShowStudio((v) => (studioTab === tab ? !v : true));
+  };
+
 
   const seenQuery = useQuery({
     queryKey: ["seen-facts"],
@@ -189,51 +197,23 @@ function Index() {
   const hasContent = mode === "quiz" ? questions.length > 0 : facts.length > 0;
 
   return (
-    <main className="min-h-screen px-4 py-10 sm:py-16">
+    <main className="min-h-screen px-4 py-4 sm:py-6">
       <Toaster position="top-center" />
       <WelcomeOverlay />
 
       <header className="mx-auto max-w-sm text-center">
         <div className="flex items-center justify-end gap-2">
-          <button
-            type="button"
-            aria-label="Themes and fonts"
-            onClick={() => {
-              setShowAppearance((v) => !v);
-              setShowAccount(false);
-              setShowStreaks(false);
-              setShowStudio(false);
-            }}
-            className="grid size-9 place-items-center rounded-full border border-border transition-colors hover:bg-secondary"
-          >
-            <Palette className="size-4" />
-          </button>
-          <button
-            type="button"
-            aria-label="Streaks and badges"
-            onClick={() => {
-              setShowStreaks((v) => !v);
-              setShowAppearance(false);
-              setShowAccount(false);
-              setShowStudio(false);
-            }}
-            className="grid size-9 place-items-center rounded-full border border-border transition-colors hover:bg-secondary"
-          >
-            <Flame className="size-4" />
-          </button>
-          <button
-            type="button"
-            aria-label="Account and history"
-            onClick={() => {
-              setShowAccount((v) => !v);
-              setShowAppearance(false);
-              setShowStreaks(false);
-              setShowStudio(false);
-            }}
-            className="grid size-9 place-items-center rounded-full border border-border transition-colors hover:bg-secondary"
-          >
-            <UserRound className="size-4" />
-          </button>
+          {STUDIO_TABS.filter((t) => t.value !== "note").map(({ value, label, icon: Icon }) => (
+            <button
+              key={value}
+              type="button"
+              aria-label={label}
+              onClick={() => openStudio(value)}
+              className="grid size-9 place-items-center rounded-full border border-border transition-colors hover:bg-secondary"
+            >
+              <Icon className="size-4" />
+            </button>
+          ))}
         </div>
         <h1 className="mt-2 font-display text-4xl leading-tight sm:text-5xl">CuriousZen</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
@@ -244,29 +224,19 @@ function Index() {
 
       <OfflineBanner />
 
-      {showAppearance && (
-        <div className="mt-6">
-          <AppearancePicker value={appearance} onChange={changeAppearance} />
-        </div>
-      )}
-
-      {showStreaks && (
-        <div className="mt-6">
-          <StreakPanel userId={user?.id ?? null} onClose={() => setShowStreaks(false)} />
-        </div>
-      )}
-
       {showStudio && (
         <div className="mt-6">
-          <StudioPanel onClose={() => setShowStudio(false)} />
+          <StudioPanel
+            userId={user?.id ?? null}
+            tab={studioTab}
+            onTabChange={setStudioTab}
+            appearance={appearance}
+            onAppearanceChange={changeAppearance}
+            onClose={() => setShowStudio(false)}
+          />
         </div>
       )}
 
-      {showAccount && (
-        <div className="mt-6">
-          <AccountPanel userId={user?.id ?? null} onClose={() => setShowAccount(false)} />
-        </div>
-      )}
 
       <div className="mx-auto mt-6 flex w-full max-w-sm rounded-2xl border border-border p-1">
         {(
@@ -354,16 +324,12 @@ function Index() {
       <footer className="mx-auto mt-12 max-w-sm space-y-3 text-center text-xs text-muted-foreground">
         <button
           type="button"
-          onClick={() => {
-            setShowStudio((v) => !v);
-            setShowAppearance(false);
-            setShowAccount(false);
-            setShowStreaks(false);
-          }}
+          onClick={() => openStudio("note")}
           className="underline-offset-4 hover:underline"
         >
           A note from the studio
         </button>
+
         {user
           ? "Your history syncs to your account — clear it any time from the account panel."
           : "Your topic, voice and look are saved on this device. Add a username to keep your fact history."}

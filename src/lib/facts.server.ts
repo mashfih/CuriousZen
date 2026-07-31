@@ -87,6 +87,9 @@ export async function generateFactsCore(data: {
     `Specificity: ${NICHE_HINT[data.nicheLevel]}`,
     `Voice: ${TONE_HINT[data.tone]}`,
     `Produce exactly ${data.count} true facts.`,
+    "Order matters: return the facts as a connected sequence. Prefer facts that are inter-related — each one should build on, answer, or naturally follow from the previous fact (same thread, place, person, mechanism or timeline).",
+    "If the topic genuinely cannot support one connected thread, still arrange the facts in a sensible sequence (chronological, scale from small to large, or simple to advanced) so reading them in order feels deliberate.",
+    "Never restate the previous fact; each must add something new.",
     `Each fact: "headline" is a lock-screen glanceable line under 60 characters.`,
     `"body" is 1-2 sentences, under 220 characters, delivering the fact in the requested voice.`,
     `"tag" is a 1-3 word label for the sub-topic.`,
@@ -95,6 +98,7 @@ export async function generateFactsCore(data: {
   ]
     .filter(Boolean)
     .join("\n");
+
 
   const { text } = await generateText({
     model: gateway()("google/gemini-3.6-flash"),

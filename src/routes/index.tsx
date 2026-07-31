@@ -318,16 +318,12 @@ function Index() {
       <footer className="mx-auto mt-12 max-w-sm space-y-3 text-center text-xs text-muted-foreground">
         <button
           type="button"
-          onClick={() => {
-            setShowStudio((v) => !v);
-            setShowAppearance(false);
-            setShowAccount(false);
-            setShowStreaks(false);
-          }}
+          onClick={() => openStudio("note")}
           className="underline-offset-4 hover:underline"
         >
           A note from the studio
         </button>
+
         {user
           ? "Your history syncs to your account — clear it any time from the account panel."
           : "Your topic, voice and look are saved on this device. Add a username to keep your fact history."}

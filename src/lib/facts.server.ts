@@ -75,6 +75,22 @@ function gateway() {
   return createLovableAiGatewayProvider(key);
 }
 
+function friendlyAiError(error: unknown): Error {
+  const status = (error as { statusCode?: number; status?: number })?.statusCode ??
+    (error as { status?: number })?.status;
+  const raw = error instanceof Error ? error.message : String(error);
+  if (status === 402 || /not enough credits|payment_required/i.test(raw)) {
+    return new Error(
+      "AI credits for this workspace have run out. Add credits in workspace billing settings to keep generating.",
+    );
+  }
+  if (status === 429 || /rate limit/i.test(raw)) {
+    return new Error("Too many requests right now — wait a moment and try again.");
+  }
+  return new Error(raw || "The AI service could not be reached.");
+}
+
+
 export async function generateFactsCore(data: {
   topic: string;
   nicheLevel: number;

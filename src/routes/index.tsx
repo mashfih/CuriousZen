@@ -149,12 +149,14 @@ function Index() {
         }
       }
     },
-    onError: () =>
+    onError: (error) =>
       toast.error(
-        navigator.onLine
-          ? "Couldn't fetch facts. Try again in a moment."
-          : "You're offline — showing your saved facts.",
+        !navigator.onLine
+          ? "You're offline — showing your saved facts."
+          : (error instanceof Error && error.message) ||
+            "Couldn't fetch facts. Try again in a moment.",
       ),
+
   });
 
   const quizMutation = useMutation({
@@ -174,12 +176,14 @@ function Index() {
       savePrefs(p);
       saveQuiz({ date: todayKey(), prefsKey: prefsKey(p), questions: res.questions });
     },
-    onError: () =>
+    onError: (error) =>
       toast.error(
-        navigator.onLine
-          ? "Couldn't build the quiz. Try again in a moment."
-          : "You're offline — showing your saved quiz.",
+        !navigator.onLine
+          ? "You're offline — showing your saved quiz."
+          : (error instanceof Error && error.message) ||
+            "Couldn't build the quiz. Try again in a moment.",
       ),
+
   });
 
   const generate = (p: Prefs = prefs) => {

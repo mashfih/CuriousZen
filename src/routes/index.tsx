@@ -67,10 +67,9 @@ function Index() {
   const [index, setIndex] = useState(0);
   const [mode, setMode] = useState<Mode>("facts");
   const [showSettings, setShowSettings] = useState(true);
-  const [showAppearance, setShowAppearance] = useState(false);
-  const [showAccount, setShowAccount] = useState(false);
-  const [showStreaks, setShowStreaks] = useState(false);
   const [showStudio, setShowStudio] = useState(false);
+  const [studioTab, setStudioTab] = useState<StudioTab>("account");
+
   const [appearance, setAppearance] = useState<Appearance>(DEFAULT_APPEARANCE);
   const [hydrated, setHydrated] = useState(false);
   const online = useOnline();

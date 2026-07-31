@@ -160,7 +160,10 @@ export async function generateQuizCore(data: {
     system:
       'You write accurate, fair multiple-choice trivia. You reply with raw JSON only: {"questions":[{"question":string,"options":[string,string,string,string],"answerIndex":number,"explanation":string}]}',
     prompt,
+  }).catch((error) => {
+    throw friendlyAiError(error);
   });
+
 
   const parsed = extractJson(text, QuizSchema);
   if (!parsed?.questions.length) throw new Error("No questions returned");

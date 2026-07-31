@@ -149,12 +149,14 @@ function Index() {
         }
       }
     },
-    onError: () =>
+    onError: (error) =>
       toast.error(
-        navigator.onLine
-          ? "Couldn't fetch facts. Try again in a moment."
-          : "You're offline — showing your saved facts.",
+        !navigator.onLine
+          ? "You're offline — showing your saved facts."
+          : (error instanceof Error && error.message) ||
+            "Couldn't fetch facts. Try again in a moment.",
       ),
+
   });
 
   const quizMutation = useMutation({

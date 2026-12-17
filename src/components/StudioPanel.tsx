@@ -5,6 +5,7 @@ import { AccountPanel } from "@/components/AccountPanel";
 import { AppearancePicker } from "@/components/AppearancePicker";
 import { StreakPanel } from "@/components/StreakPanel";
 import type { Appearance } from "@/lib/appearance";
+import { useLocale } from "@/lib/locale";
 
 export const WELCOME_MESSAGE =
   "To the every curious heart out there, this is for you. We see you, we feel you. May Allah SWT Bless you, Ameen.";
@@ -37,14 +38,22 @@ export function StudioPanel({
   onAppearanceChange,
   onClose,
 }: Props) {
+  const { t } = useLocale();
+  const tabLabels: Record<StudioTab, string> = {
+    account: t("account"),
+    appearance: t("look"),
+    streaks: t("streaks"),
+    note: t("studio"),
+  };
+
   return (
     <div className="mx-auto w-full max-w-sm space-y-3">
       <div className="surface-glass relative rounded-4xl p-3">
         <div className="flex items-center justify-between px-2 pb-2 pt-1">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-gold">Studio</p>
+          <p className="text-[11px] uppercase tracking-[0.2em] text-gold">{t("studio")}</p>
           <button
             type="button"
-            aria-label="Close studio"
+            aria-label={t("closeStudio")}
             onClick={onClose}
             className="grid size-7 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-secondary"
           >
@@ -63,7 +72,7 @@ export function StudioPanel({
               }
             >
               <Icon className="size-4" />
-              {label}
+              {tabLabels[value] || label}
             </button>
           ))}
         </div>
@@ -80,11 +89,12 @@ export function StudioPanel({
 }
 
 export function StudioNote({ onClose }: { onClose: () => void }) {
+  const { t } = useLocale();
   return (
     <div className="surface-glass relative mx-auto w-full max-w-sm rounded-4xl p-7 text-center">
       <button
         type="button"
-        aria-label="Close note"
+        aria-label={t("closeNote")}
         onClick={onClose}
         className="absolute right-4 top-4 grid size-7 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-secondary"
       >
@@ -92,7 +102,7 @@ export function StudioNote({ onClose }: { onClose: () => void }) {
       </button>
       <Moon className="mx-auto size-6 text-gold" />
       <p className="mt-3 text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-        CuriousZen Studio
+        CuriousZen {t("studio")}
       </p>
       <p className="mt-4 font-display text-xl leading-relaxed">{WELCOME_MESSAGE}</p>
     </div>
@@ -100,6 +110,7 @@ export function StudioNote({ onClose }: { onClose: () => void }) {
 }
 
 export function WelcomeOverlay() {
+  const { t } = useLocale();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -126,7 +137,7 @@ export function WelcomeOverlay() {
       <div className="surface-glass animate-rise w-full max-w-sm rounded-4xl p-8 text-center">
         <Moon className="mx-auto size-7 text-gold" />
         <p className="mt-4 text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-          Welcome to CuriousZen
+          {t("welcome")}
         </p>
         <p className="mt-4 font-display text-xl leading-relaxed">{WELCOME_MESSAGE}</p>
         <button
@@ -134,7 +145,7 @@ export function WelcomeOverlay() {
           onClick={dismiss}
           className="mt-7 w-full rounded-2xl bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
         >
-          Begin
+          {t("begin")}
         </button>
       </div>
     </div>

@@ -8,6 +8,7 @@ const BaseSchema = z.object({
   nicheLevel: z.number().min(1).max(5),
   tone: z.enum(["playful", "plain", "comedic", "interactive"]),
   count: z.number().min(1).max(32),
+  language: z.enum(["en", "bn", "ar"]).default("en"),
 });
 
 const FactsInput = BaseSchema.extend({ avoid: z.array(z.string()).optional() });

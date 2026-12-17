@@ -2,6 +2,7 @@ import { Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { TOPIC_CATALOG, searchTopics } from "@/lib/topics";
+import { useLocale } from "@/lib/locale";
 
 type Props = {
   value: string;
@@ -10,6 +11,7 @@ type Props = {
 };
 
 export function TopicSearch({ value, onChange, onPick }: Props) {
+  const { t } = useLocale();
   const [focused, setFocused] = useState(false);
   const results = useMemo(() => searchTopics(value), [value]);
   const showBrowse = !value.trim();
@@ -17,7 +19,7 @@ export function TopicSearch({ value, onChange, onPick }: Props) {
   return (
     <div>
       <label htmlFor="topic" className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
-        Topic
+        {t("topic")}
       </label>
 
       <div className="relative mt-2">
@@ -29,7 +31,7 @@ export function TopicSearch({ value, onChange, onPick }: Props) {
           onChange={(e) => onChange(e.target.value)}
           onFocus={() => setFocused(true)}
           onBlur={() => window.setTimeout(() => setFocused(false), 120)}
-          placeholder="Search topics or type your own"
+          placeholder={t("searchTopics")}
           className="w-full rounded-2xl border border-input bg-card/60 py-3 pl-11 pr-10 text-base outline-none transition-shadow placeholder:text-muted-foreground focus:glow-ring"
         />
         {value && (
@@ -48,7 +50,7 @@ export function TopicSearch({ value, onChange, onPick }: Props) {
         <ul className="mt-2 max-h-56 overflow-y-auto rounded-2xl border border-border bg-card/90 p-1 backdrop-blur">
           {!value.trim() && (
             <li className="px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-              Popular right now
+              {t("popular")}
             </li>
           )}
           {results.map((t) => (
@@ -75,7 +77,7 @@ export function TopicSearch({ value, onChange, onPick }: Props) {
           {TOPIC_CATALOG.slice(0, 3).map((cat) => (
             <div key={cat.label}>
               <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                {cat.label}
+                {t(`category${TOPIC_CATALOG.indexOf(cat)}`)}
               </p>
               <div className="mt-1.5 flex flex-wrap gap-2">
                 {cat.topics.slice(0, 4).map((t) => (

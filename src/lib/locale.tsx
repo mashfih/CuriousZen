@@ -27,6 +27,8 @@ const messages: Record<AppLanguage, Record<string, string>> = {
     streak: "Streak", longest: "Longest", daysTotal: "days total", factsRead: "facts read", badges: "Badges", dailyNudge: "Daily nudge", notificationsOn: "Notifications on", turnOnNotifications: "Turn on notifications", remindMeAt: "Remind me at", backup: "Backup", export: "Export", restore: "Restore", closeStreaks: "Close streaks panel", notificationBlocked: "Notifications are blocked in your browser settings.", backupDownloaded: "Backup downloaded.", backupFailed: "Couldn't build the backup.", restoreReloading: "Restored — reloading.", restoreFailed: "Restore failed.",
     pickUsername: "Pick a username", welcomeBack: "Welcome back", usernameNote: "A username is all you need. Email is optional.", username: "username", passphrase: "passphrase", emailOptional: "email (optional)", createAccount: "Create account", signIn: "Sign in", continueGoogle: "Continue with Google", alreadyUsername: "I already have a username", createUsername: "Create a new username", signedIn: "Signed in", historyCount: "facts seen — new batches skip these.", loadingHistory: "Loading history…", nothingYet: "Nothing yet — generate a batch.", clearHistory: "Clear history", signOut: "Sign out", historyCleared: "History cleared.", clearHistoryFailed: "Couldn't clear history.",
     offlineGenerate: "You're offline — reconnect to generate a new batch.", offlineFacts: "You're offline — showing your saved facts.", offlineQuiz: "You're offline — showing your saved quiz.", fetchFailed: "Couldn't fetch facts. Try again in a moment.", quizFailed: "Couldn't build the quiz. Try again in a moment.",
+    category0: "Nature & science", category1: "History & culture", category2: "Sport & games", category3: "Design & making", category4: "Food & everyday", tagline: "One topic, dialled from broad to nichest, in the voice you like — read it, or take the quiz.", noteFromStudio: "A note from the studio", factsViewedSync: "Your history syncs to your account — clear it any time from the account panel.", factsViewedLocal: "Your topic, voice and look are saved on this device. Add a username to keep your fact history.", closeAccount: "Close account panel", usernameInvalid: "Username: 3–24 letters, numbers or underscores.", passwordShort: "Password needs at least 6 characters.", signInFailed: "Sign-in failed.", accountError: "Something went wrong.", signedInToast: "Signed in.", accountWelcome: "Welcome", googleFailed: "Google sign-in failed.",
+    badgeSpark: "First Spark", badgeSparkBlurb: "Open CuriousZen once", badgeThree: "Moonlit Trio", badgeThreeBlurb: "3-day streak", badgeWeek: "Week of Wonder", badgeWeekBlurb: "7-day streak", badgeFortnight: "Two Week Cat", badgeFortnightBlurb: "14-day streak", badgeMonth: "Lunar Cycle", badgeMonthBlurb: "30-day streak", badgeReader50: "Fifty Facts", badgeReader50Blurb: "Read 50 facts", badgeReader250: "Fact Hoarder", badgeReader250Blurb: "Read 250 facts", badgeQuiz5: "Quiz Curious", badgeQuiz5Blurb: "Finish 5 quizzes",
   },
   bn: {
     language: "ভাষা", topic: "বিষয়", searchTopics: "বিষয় খুঁজুন বা নিজের বিষয় লিখুন", popular: "এখন জনপ্রিয়",
@@ -44,6 +46,8 @@ const messages: Record<AppLanguage, Record<string, string>> = {
     streak: "ধারাবাহিক দিন", longest: "সর্বোচ্চ", daysTotal: "মোট দিন", factsRead: "পড়া তথ্য", badges: "ব্যাজ", dailyNudge: "দৈনিক মনে করানো", notificationsOn: "নোটিফিকেশন চালু", turnOnNotifications: "নোটিফিকেশন চালু করুন", remindMeAt: "মনে করাবেন", backup: "ব্যাকআপ", export: "রপ্তানি", restore: "পুনরুদ্ধার", closeStreaks: "ধারাবাহিকতার প্যানেল বন্ধ করুন", notificationBlocked: "ব্রাউজার সেটিংসে নোটিফিকেশন বন্ধ রয়েছে।", backupDownloaded: "ব্যাকআপ ডাউনলোড হয়েছে।", backupFailed: "ব্যাকআপ তৈরি করা যায়নি।", restoreReloading: "পুনরুদ্ধার হয়েছে — আবার লোড হচ্ছে।", restoreFailed: "পুনরুদ্ধার করা যায়নি।",
     pickUsername: "একটি ব্যবহারকারীর নাম নিন", welcomeBack: "আবার স্বাগতম", usernameNote: "শুধু ব্যবহারকারীর নামই যথেষ্ট। ইমেইল ঐচ্ছিক।", username: "ব্যবহারকারীর নাম", passphrase: "পাসফ্রেজ", emailOptional: "ইমেইল (ঐচ্ছিক)", createAccount: "অ্যাকাউন্ট তৈরি করুন", signIn: "সাইন ইন", continueGoogle: "Google দিয়ে চালিয়ে যান", alreadyUsername: "আমার ব্যবহারকারীর নাম আছে", createUsername: "নতুন ব্যবহারকারীর নাম তৈরি করুন", signedIn: "সাইন ইন করা হয়েছে", historyCount: "টি তথ্য দেখা হয়েছে — নতুন তথ্যসমষ্টিতে এগুলো থাকবে না।", loadingHistory: "ইতিহাস লোড হচ্ছে…", nothingYet: "এখনও কিছু নেই — তথ্য তৈরি করুন।", clearHistory: "ইতিহাস মুছুন", signOut: "সাইন আউট", historyCleared: "ইতিহাস মুছে ফেলা হয়েছে।", clearHistoryFailed: "ইতিহাস মোছা যায়নি।",
     offlineGenerate: "আপনি অফলাইনে — নতুন তথ্য তৈরি করতে সংযোগ করুন।", offlineFacts: "আপনি অফলাইনে — সংরক্ষিত তথ্য দেখানো হচ্ছে।", offlineQuiz: "আপনি অফলাইনে — সংরক্ষিত কুইজ দেখানো হচ্ছে।", fetchFailed: "তথ্য আনা যায়নি। একটু পরে আবার চেষ্টা করুন।", quizFailed: "কুইজ তৈরি করা যায়নি। একটু পরে আবার চেষ্টা করুন।",
+    category0: "প্রকৃতি ও বিজ্ঞান", category1: "ইতিহাস ও সংস্কৃতি", category2: "খেলাধুলা ও খেলা", category3: "নকশা ও নির্মাণ", category4: "খাবার ও দৈনন্দিন জীবন", tagline: "একটি বিষয় বেছে নিন, সাধারণ থেকে সবচেয়ে নির্দিষ্ট করুন, পছন্দের ভঙ্গিতে পড়ুন অথবা কুইজ দিন।", noteFromStudio: "স্টুডিওর বার্তা", factsViewedSync: "আপনার ইতিহাস অ্যাকাউন্টে সংরক্ষিত হয় — অ্যাকাউন্ট থেকে যেকোনো সময় মুছতে পারবেন।", factsViewedLocal: "আপনার বিষয়, ভঙ্গি ও চেহারা এই ডিভাইসে সংরক্ষিত। তথ্যের ইতিহাস রাখতে ব্যবহারকারীর নাম যোগ করুন।", closeAccount: "অ্যাকাউন্ট প্যানেল বন্ধ করুন", usernameInvalid: "ব্যবহারকারীর নাম ৩–২৪ অক্ষরের হতে হবে; অক্ষর, সংখ্যা বা আন্ডারস্কোর ব্যবহার করুন।", passwordShort: "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।", signInFailed: "সাইন ইন করা যায়নি।", accountError: "কিছু একটা সমস্যা হয়েছে।", signedInToast: "সাইন ইন করা হয়েছে।", accountWelcome: "স্বাগতম", googleFailed: "Google দিয়ে সাইন ইন করা যায়নি।",
+    badgeSpark: "প্রথম ঝিলিক", badgeSparkBlurb: "CuriousZen একবার খুলুন", badgeThree: "চাঁদের আলোয় তিন দিন", badgeThreeBlurb: "টানা ৩ দিন", badgeWeek: "কৌতূহলের সপ্তাহ", badgeWeekBlurb: "টানা ৭ দিন", badgeFortnight: "দুই সপ্তাহের বিড়াল", badgeFortnightBlurb: "টানা ১৪ দিন", badgeMonth: "চন্দ্রচক্র", badgeMonthBlurb: "টানা ৩০ দিন", badgeReader50: "পঞ্চাশ তথ্য", badgeReader50Blurb: "৫০টি তথ্য পড়ুন", badgeReader250: "তথ্য সংগ্রাহক", badgeReader250Blurb: "২৫০টি তথ্য পড়ুন", badgeQuiz5: "কৌতূহলী কুইজার", badgeQuiz5Blurb: "৫টি কুইজ শেষ করুন",
   },
   ar: {
     language: "اللغة", topic: "الموضوع", searchTopics: "ابحث عن موضوع أو اكتب موضوعك", popular: "شائع الآن",
@@ -61,6 +65,8 @@ const messages: Record<AppLanguage, Record<string, string>> = {
     streak: "أيام متتالية", longest: "الأطول", daysTotal: "إجمالي الأيام", factsRead: "حقائق مقروءة", badges: "الشارات", dailyNudge: "تذكير يومي", notificationsOn: "التنبيهات مفعّلة", turnOnNotifications: "فعّل التنبيهات", remindMeAt: "ذكّرني عند", backup: "نسخة احتياطية", export: "تصدير", restore: "استعادة", closeStreaks: "إغلاق لوحة الإنجازات", notificationBlocked: "التنبيهات محظورة في إعدادات المتصفح.", backupDownloaded: "تم تنزيل النسخة الاحتياطية.", backupFailed: "تعذّر إنشاء النسخة الاحتياطية.", restoreReloading: "تمت الاستعادة — جارٍ إعادة التحميل.", restoreFailed: "تعذّرت الاستعادة.",
     pickUsername: "اختر اسم مستخدم", welcomeBack: "مرحبًا بعودتك", usernameNote: "اسم المستخدم يكفي. البريد الإلكتروني اختياري.", username: "اسم المستخدم", passphrase: "عبارة المرور", emailOptional: "البريد الإلكتروني (اختياري)", createAccount: "إنشاء حساب", signIn: "تسجيل الدخول", continueGoogle: "المتابعة باستخدام Google", alreadyUsername: "لدي اسم مستخدم بالفعل", createUsername: "إنشاء اسم مستخدم جديد", signedIn: "تم تسجيل الدخول", historyCount: "حقائق تمت مشاهدتها — لن تتكرر في المجموعات الجديدة.", loadingHistory: "جارٍ تحميل السجل…", nothingYet: "لا شيء بعد — أنشئ مجموعة.", clearHistory: "مسح السجل", signOut: "تسجيل الخروج", historyCleared: "تم مسح السجل.", clearHistoryFailed: "تعذّر مسح السجل.",
     offlineGenerate: "أنت غير متصل — اتصل بالإنترنت لإنشاء مجموعة جديدة.", offlineFacts: "أنت غير متصل — نعرض الحقائق المحفوظة.", offlineQuiz: "أنت غير متصل — نعرض الاختبار المحفوظ.", fetchFailed: "تعذّر جلب الحقائق. حاول مجددًا بعد قليل.", quizFailed: "تعذّر إنشاء الاختبار. حاول مجددًا بعد قليل.",
+    category0: "الطبيعة والعلوم", category1: "التاريخ والثقافة", category2: "الرياضة والألعاب", category3: "التصميم والصناعة", category4: "الطعام والحياة اليومية", tagline: "اختر موضوعًا، وحدد مستوى تخصصه، ثم اقرأ بالأسلوب الذي تحبه أو اختبر معلوماتك.", noteFromStudio: "رسالة من الاستوديو", factsViewedSync: "تتم مزامنة سجلّك مع حسابك — ويمكنك مسحه في أي وقت من لوحة الحساب.", factsViewedLocal: "يُحفظ موضوعك وأسلوبك ومظهرك على هذا الجهاز. أضف اسم مستخدم للاحتفاظ بسجل الحقائق.", closeAccount: "إغلاق لوحة الحساب", usernameInvalid: "اسم المستخدم: من ٣ إلى ٢٤ حرفًا أو رقمًا أو شرطة سفلية.", passwordShort: "يجب ألا تقل كلمة المرور عن ٦ أحرف.", signInFailed: "تعذّر تسجيل الدخول.", accountError: "حدث خطأ ما.", signedInToast: "تم تسجيل الدخول.", accountWelcome: "مرحبًا", googleFailed: "تعذّر تسجيل الدخول عبر Google.",
+    badgeSpark: "الشرارة الأولى", badgeSparkBlurb: "افتح CuriousZen مرة واحدة", badgeThree: "ثلاث ليالٍ مقمرة", badgeThreeBlurb: "٣ أيام متتالية", badgeWeek: "أسبوع من الدهشة", badgeWeekBlurb: "٧ أيام متتالية", badgeFortnight: "قط الأسبوعين", badgeFortnightBlurb: "١٤ يومًا متتاليًا", badgeMonth: "دورة قمرية", badgeMonthBlurb: "٣٠ يومًا متتاليًا", badgeReader50: "خمسون حقيقة", badgeReader50Blurb: "اقرأ ٥٠ حقيقة", badgeReader250: "جامع الحقائق", badgeReader250Blurb: "اقرأ ٢٥٠ حقيقة", badgeQuiz5: "فضولي الاختبارات", badgeQuiz5Blurb: "أكمل ٥ اختبارات",
   },
 };
 
@@ -74,6 +80,7 @@ const LocaleContext = createContext<LocaleContextValue | null>(null);
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<AppLanguage>("en");
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     try {
@@ -82,17 +89,20 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     } catch {
       /* Storage can be disabled. */
     }
+    setReady(true);
   }, []);
 
   useEffect(() => {
     document.documentElement.lang = language;
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
-    try {
-      window.localStorage.setItem(LANGUAGE_KEY, language);
-    } catch {
-      /* Storage can be disabled. */
+    if (ready) {
+      try {
+        window.localStorage.setItem(LANGUAGE_KEY, language);
+      } catch {
+        /* Storage can be disabled. */
+      }
     }
-  }, [language]);
+  }, [language, ready]);
 
   const value = useMemo<LocaleContextValue>(
     () => ({

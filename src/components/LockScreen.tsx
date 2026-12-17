@@ -1,10 +1,12 @@
-import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import type { Fact } from "@/lib/facts-store";
+import { speechLanguage, useLocale } from "@/lib/locale";
 
-function Clock() {
+function Clock({ language }: { language: "en" | "bn" | "ar" }) {
   const [now, setNow] = useState<Date | null>(null);
+  const locale = language === "bn" ? "bn-BD" : language === "ar" ? "ar-SA" : "en-US";
   useEffect(() => {
     setNow(new Date());
     const id = setInterval(() => setNow(new Date()), 15_000);
@@ -15,12 +17,12 @@ function Clock() {
     <div className="text-center">
       <p className="font-display text-7xl leading-none tracking-tight sm:text-8xl">
         {now
-          ? now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false })
+          ? now.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false })
           : "--:--"}
       </p>
       <p className="mt-2 text-sm font-light text-muted-foreground">
         {now
-          ? now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })
+          ? now.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })
           : "\u00a0"}
       </p>
     </div>
@@ -36,24 +38,61 @@ type Props = {
 };
 
 export function LockScreen({ facts, index, onIndexChange, loading, topic }: Props) {
+  const { language, t } = useLocale();
+  const [speaking, setSpeaking] = useState(false);
+  const [speechAvailable, setSpeechAvailable] = useState(false);
   const fact = facts[index];
+
+  useEffect(() => {
+    setSpeechAvailable(typeof window !== "undefined" && "speechSynthesis" in window);
+    setSpeaking(false);
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    return () => {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, [index, language, facts]);
+
+  const toggleSpeech = () => {
+    if (!fact || !("speechSynthesis" in window)) return;
+    if (speaking) {
+      window.speechSynthesis.cancel();
+      setSpeaking(false);
+      return;
+    }
+    const utterance = new SpeechSynthesisUtterance(`${fact.headline}. ${fact.body}`);
+    utterance.lang = speechLanguage(language);
+    utterance.onend = () => setSpeaking(false);
+    utterance.onerror = () => setSpeaking(false);
+    const voices = window.speechSynthesis.getVoices();
+    const matchingVoice = voices.find((voice) =>
+      voice.lang.toLowerCase().startsWith(language),
+    );
+    if (matchingVoice) utterance.voice = matchingVoice;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+    setSpeaking(true);
+  };
 
   return (
     <div className="surface-glass mx-auto w-full max-w-sm overflow-hidden rounded-4xl p-6 pb-5 sm:p-8">
       <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-        <span>{topic || "your topic"}</span>
+        <span>{topic || t("yourTopic")}</span>
         <span>
           {facts.length ? `${index + 1}/${facts.length}` : loading ? "loading" : "0/0"}
         </span>
       </div>
 
       <div className="pt-10 pb-8">
-        <Clock />
+          <Clock language={language} />
       </div>
 
       <div className="min-h-52 rounded-3xl border border-border bg-card/60 p-5">
         {loading ? (
-          <div className="space-y-3">
+              <div className="space-y-3">
             <div className="h-3 w-24 animate-pulse rounded-full bg-muted" />
             <div className="h-5 w-4/5 animate-pulse rounded-full bg-muted" />
             <div className="h-4 w-full animate-pulse rounded-full bg-muted" />
@@ -61,15 +100,28 @@ export function LockScreen({ facts, index, onIndexChange, loading, topic }: Prop
           </div>
         ) : fact ? (
           <div key={index} className="animate-rise">
-            <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] text-gold">
-              <Sparkles className="size-3" /> {fact.tag}
-            </p>
+            <div className="flex items-center justify-between gap-3">
+              <p className="flex min-w-0 items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] text-gold">
+                <Sparkles className="size-3 shrink-0" /> {fact.tag}
+              </p>
+              <button
+                type="button"
+                aria-label={speechAvailable ? (speaking ? t("stopReading") : t("readAloud")) : t("speechUnavailable")}
+                title={speechAvailable ? (speaking ? t("stopReading") : t("readAloud")) : t("speechUnavailable")}
+                aria-pressed={speaking}
+                disabled={!speechAvailable}
+                onClick={toggleSpeech}
+                className="grid size-8 shrink-0 place-items-center rounded-full border border-border transition-colors hover:bg-secondary disabled:opacity-40"
+              >
+                {speaking ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
+              </button>
+            </div>
             <h2 className="mt-3 font-display text-2xl leading-snug">{fact.headline}</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{fact.body}</p>
           </div>
         ) : (
           <p className="pt-14 text-center text-sm text-muted-foreground">
-            No facts yet — set your topic below.
+            {t("noFacts")}
           </p>
         )}
       </div>
@@ -77,7 +129,7 @@ export function LockScreen({ facts, index, onIndexChange, loading, topic }: Prop
       <div className="mt-5 flex items-center gap-3">
         <button
           type="button"
-          aria-label="Previous fact"
+          aria-label={t("previousFact")}
           disabled={index <= 0}
           onClick={() => onIndexChange(index - 1)}
           className="grid size-10 shrink-0 place-items-center rounded-full border border-border transition-colors hover:bg-secondary disabled:opacity-30"
@@ -104,7 +156,7 @@ export function LockScreen({ facts, index, onIndexChange, loading, topic }: Prop
                 <button
                   key={i}
                   type="button"
-                  aria-label={`Fact ${i + 1}`}
+                  aria-label={`${t("fact")} ${i + 1}`}
                   onClick={() => onIndexChange(i)}
                   className={
                     i === index
@@ -119,7 +171,7 @@ export function LockScreen({ facts, index, onIndexChange, loading, topic }: Prop
 
         <button
           type="button"
-          aria-label="Next fact"
+          aria-label={t("nextFact")}
           disabled={index >= facts.length - 1}
           onClick={() => onIndexChange(index + 1)}
           className="grid size-10 shrink-0 place-items-center rounded-full border border-border transition-colors hover:bg-secondary disabled:opacity-30"

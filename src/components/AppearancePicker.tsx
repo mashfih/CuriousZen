@@ -1,6 +1,7 @@
 import { Palette, Type, Sun, Moon } from "lucide-react";
 
 import { FONTS, THEMES, type Appearance } from "@/lib/appearance";
+import { APP_LANGUAGES, useLocale } from "@/lib/locale";
 
 type Props = {
   value: Appearance;
@@ -8,17 +9,43 @@ type Props = {
 };
 
 export function AppearancePicker({ value, onChange }: Props) {
+  const { language, setLanguage, t } = useLocale();
+
   return (
     <div className="surface-glass mx-auto w-full max-w-sm space-y-6 rounded-4xl p-6">
       <div>
+        <span className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+          {t("language")}
+        </span>
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          {APP_LANGUAGES.map((option) => (
+            <button
+              key={option.code}
+              type="button"
+              lang={option.code}
+              aria-pressed={language === option.code}
+              onClick={() => setLanguage(option.code)}
+              className={
+                "rounded-2xl border px-2 py-2.5 text-sm transition-colors " +
+                (language === option.code
+                  ? "border-primary bg-secondary"
+                  : "border-border hover:bg-secondary/60")
+              }
+            >
+              {option.nativeLabel}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div>
         <span className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-muted-foreground">
-          <Sun className="size-3.5" /> Mode
+          <Sun className="size-3.5" /> {t("mode")}
         </span>
         <div className="mt-3 flex rounded-2xl border border-border p-1">
           {(
             [
-              { id: "dark", label: "Dark", icon: Moon },
-              { id: "light", label: "Light", icon: Sun },
+              { id: "dark", label: t("dark"), icon: Moon },
+              { id: "light", label: t("light"), icon: Sun },
             ] as const
           ).map(({ id, label, icon: Icon }) => (
             <button
@@ -39,7 +66,7 @@ export function AppearancePicker({ value, onChange }: Props) {
 
       <div>
         <span className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-muted-foreground">
-          <Palette className="size-3.5" /> Theme
+          <Palette className="size-3.5" /> {t("theme")}
         </span>
         <div className="mt-3 grid grid-cols-3 gap-2">
           {THEMES.map((t) => (
@@ -71,7 +98,7 @@ export function AppearancePicker({ value, onChange }: Props) {
 
       <div>
         <span className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-muted-foreground">
-          <Type className="size-3.5" /> Font
+          <Type className="size-3.5" /> {t("font")}
         </span>
         <div className="mt-3 grid grid-cols-2 gap-2">
           {FONTS.map((f) => (

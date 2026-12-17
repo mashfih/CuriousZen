@@ -2,6 +2,7 @@ import { Check, Loader2, RotateCcw, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import type { QuizQuestion } from "@/lib/facts-store";
+import { useLocale } from "@/lib/locale";
 
 type Props = {
   questions: QuizQuestion[];
@@ -11,6 +12,7 @@ type Props = {
 };
 
 export function QuizMode({ questions, loading, topic, onRestart }: Props) {
+  const { t } = useLocale();
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState(0);
@@ -29,7 +31,7 @@ export function QuizMode({ questions, loading, topic, onRestart }: Props) {
     return (
       <div className="surface-glass mx-auto grid min-h-72 w-full max-w-sm place-items-center rounded-4xl p-8">
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" /> Writing your quiz…
+          <Loader2 className="size-4 animate-spin" /> {t("writingQuiz")}
         </div>
       </div>
     );
@@ -38,7 +40,7 @@ export function QuizMode({ questions, loading, topic, onRestart }: Props) {
   if (!questions.length) {
     return (
       <div className="surface-glass mx-auto grid min-h-72 w-full max-w-sm place-items-center rounded-4xl p-8 text-center text-sm text-muted-foreground">
-        No quiz yet — generate one below.
+        {t("noQuiz")}
       </div>
     );
   }
@@ -46,17 +48,17 @@ export function QuizMode({ questions, loading, topic, onRestart }: Props) {
   if (done) {
     return (
       <div className="surface-glass mx-auto w-full max-w-sm rounded-4xl p-8 text-center">
-        <p className="text-[11px] uppercase tracking-[0.2em] text-gold">Quiz complete</p>
+        <p className="text-[11px] uppercase tracking-[0.2em] text-gold">{t("quizComplete")}</p>
         <p className="mt-4 font-display text-6xl leading-none">
           {score}
           <span className="text-muted-foreground">/{questions.length}</span>
         </p>
         <p className="mt-3 text-sm text-muted-foreground">
           {score === questions.length
-            ? "Flawless. Go nichest next time."
+            ? t("flawless")
             : score > questions.length / 2
-              ? "Solid — a few deep cuts got you."
-              : "Plenty left to learn on this one."}
+              ? t("solid")
+              : t("stillToLearn")}
         </p>
         <button
           type="button"
@@ -74,7 +76,7 @@ export function QuizMode({ questions, loading, topic, onRestart }: Props) {
   return (
     <div className="surface-glass mx-auto w-full max-w-sm rounded-4xl p-6 sm:p-8">
       <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-        <span>{topic || "quiz"}</span>
+        <span>{topic || t("quiz")}</span>
         <span>
           {index + 1}/{questions.length}
         </span>
@@ -134,7 +136,7 @@ export function QuizMode({ questions, loading, topic, onRestart }: Props) {
             }}
             className="mt-4 w-full rounded-2xl bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
           >
-            {index + 1 >= questions.length ? "See score" : "Next question"}
+            {index + 1 >= questions.length ? t("seeScore") : t("nextQuestion")}
           </button>
         </div>
       )}

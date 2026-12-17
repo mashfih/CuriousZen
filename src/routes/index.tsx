@@ -16,6 +16,7 @@ import {
   type StudioTab,
 } from "@/components/StudioPanel";
 import { useSession } from "@/hooks/use-session";
+import { useLocale } from "@/lib/locale";
 
 import {
   applyAppearance,
@@ -61,6 +62,7 @@ const DEFAULT_PREFS: Prefs = { topic: "", nicheLevel: 3, tone: "playful", count:
 type Mode = "facts" | "quiz";
 
 function Index() {
+  const { language, t } = useLocale();
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
   const [facts, setFacts] = useState<Fact[]>([]);
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
@@ -127,6 +129,7 @@ function Index() {
           nicheLevel: p.nicheLevel,
           tone: p.tone,
           count: p.count,
+          language,
           avoid: [
             ...facts.map((f) => f.headline),
             ...(seenQuery.data ?? []).slice(0, 120).map((f) => f.headline),
@@ -151,10 +154,10 @@ function Index() {
     },
     onError: (error) =>
       toast.error(
-        !navigator.onLine
-          ? "You're offline — showing your saved facts."
+      !navigator.onLine
+          ? t("offlineFacts")
           : (error instanceof Error && error.message) ||
-            "Couldn't fetch facts. Try again in a moment.",
+            t("fetchFailed"),
       ),
 
   });
@@ -167,6 +170,7 @@ function Index() {
           nicheLevel: p.nicheLevel,
           tone: p.tone,
           count: Math.min(p.count, 8),
+          language,
           facts: facts.map((f) => ({ headline: f.headline, body: f.body })),
         },
       }),
@@ -178,10 +182,10 @@ function Index() {
     },
     onError: (error) =>
       toast.error(
-        !navigator.onLine
-          ? "You're offline — showing your saved quiz."
+      !navigator.onLine
+          ? t("offlineQuiz")
           : (error instanceof Error && error.message) ||
-            "Couldn't build the quiz. Try again in a moment.",
+            t("quizFailed"),
       ),
 
   });
@@ -189,7 +193,7 @@ function Index() {
   const generate = (p: Prefs = prefs) => {
     if (!p.topic.trim()) return;
     if (!online) {
-      toast.error("You're offline — reconnect to generate a new batch.");
+      toast.error(t("offlineGenerate"));
       return;
     }
     savePrefs(p);
@@ -211,7 +215,7 @@ function Index() {
             <button
               key={value}
               type="button"
-              aria-label={label}
+               aria-label={t(value === "appearance" ? "look" : value)}
               onClick={() => openStudio(value)}
               className="grid size-9 place-items-center rounded-full border border-border transition-colors hover:bg-secondary"
             >
@@ -221,8 +225,7 @@ function Index() {
         </div>
         <h1 className="mt-2 font-display text-4xl leading-tight sm:text-5xl">CuriousZen</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          One topic, dialled from broad to nichest, in the voice you like — read it, or take the
-          quiz.
+          {t("tagline")}
         </p>
       </header>
 
@@ -245,8 +248,8 @@ function Index() {
       <div className="mx-auto mt-6 flex w-full max-w-sm rounded-2xl border border-border p-1">
         {(
           [
-            { value: "facts", label: "Facts", icon: Lock },
-            { value: "quiz", label: "Quiz", icon: Brain },
+            { value: "facts", label: t("facts"), icon: Lock },
+            { value: "quiz", label: t("quiz"), icon: Brain },
           ] as const
         ).map(({ value, label, icon: Icon }) => (
           <button
@@ -293,11 +296,11 @@ function Index() {
               <RefreshCw className={"size-4 " + (pending ? "animate-spin" : "")} />
               {mode === "quiz"
                 ? hasContent
-                  ? "New quiz"
-                  : "Build today's quiz"
+                  ? t("newQuiz")
+                  : t("buildTodaysQuiz")
                 : hasContent
-                  ? "New batch"
-                  : "Generate today's facts"}
+                  ? t("newBatch")
+                  : t("generateTodaysFacts")}
             </button>
             <button
               type="button"
@@ -317,7 +320,7 @@ function Index() {
             onSubmit={(p) => generate(p)}
             loading={pending}
             submitLabel={
-              mode === "quiz" ? "Build quiz" : facts.length ? "Apply & regenerate" : undefined
+              mode === "quiz" ? t("buildQuiz") : facts.length ? t("applyRegenerate") : undefined
             }
           />
         )}
@@ -331,12 +334,12 @@ function Index() {
           onClick={() => openStudio("note")}
           className="underline-offset-4 hover:underline"
         >
-          A note from the studio
+          {t("noteFromStudio")}
         </button>
 
         {user
-          ? "Your history syncs to your account — clear it any time from the account panel."
-          : "Your topic, voice and look are saved on this device. Add a username to keep your fact history."}
+          ? t("factsViewedSync")
+          : t("factsViewedLocal")}
       </footer>
     </main>
   );

@@ -96,9 +96,12 @@ export async function generateFactsCore(data: {
   nicheLevel: number;
   tone: string;
   count: number;
+  language?: "en" | "bn" | "ar";
   avoid?: string[];
 }) {
+  const languageName = data.language === "bn" ? "Bangla" : data.language === "ar" ? "Arabic" : "English";
   const prompt = [
+    `Write every fact in ${languageName}.`,
     `Topic: ${data.topic}`,
     `Specificity: ${NICHE_HINT[data.nicheLevel]}`,
     `Voice: ${TONE_HINT[data.tone]}`,
@@ -136,9 +139,12 @@ export async function generateQuizCore(data: {
   nicheLevel: number;
   tone: string;
   count: number;
+  language?: "en" | "bn" | "ar";
   facts?: { headline: string; body: string }[];
 }) {
+  const languageName = data.language === "bn" ? "Bangla" : data.language === "ar" ? "Arabic" : "English";
   const prompt = [
+    `Write the questions, answer options, and explanations in ${languageName}.`,
     `Topic: ${data.topic}`,
     `Specificity: ${NICHE_HINT[data.nicheLevel]}`,
     `Voice: ${TONE_HINT[data.tone]}`,

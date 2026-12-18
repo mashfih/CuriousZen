@@ -23,12 +23,14 @@ export type QuizQuestion = {
 export type DailyBatch = {
   date: string;
   prefsKey: string;
+  language?: "en" | "bn" | "ar";
   facts: Fact[];
 };
 
 export type QuizBatch = {
   date: string;
   prefsKey: string;
+  language?: "en" | "bn" | "ar";
   questions: QuizQuestion[];
 };
 

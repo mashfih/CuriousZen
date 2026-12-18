@@ -104,7 +104,7 @@ export function StudioNote({ onClose }: { onClose: () => void }) {
       <p className="mt-3 text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
         CuriousZen {t("studio")}
       </p>
-      <p className="mt-4 font-display text-xl leading-relaxed">{WELCOME_MESSAGE}</p>
+      <p className="mt-4 font-display text-xl leading-relaxed">{t("studioWelcomeMessage")}</p>
     </div>
   );
 }
@@ -139,7 +139,7 @@ export function WelcomeOverlay() {
         <p className="mt-4 text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
           {t("welcome")}
         </p>
-        <p className="mt-4 font-display text-xl leading-relaxed">{WELCOME_MESSAGE}</p>
+        <p className="mt-4 font-display text-xl leading-relaxed">{t("studioWelcomeMessage")}</p>
         <button
           type="button"
           onClick={dismiss}

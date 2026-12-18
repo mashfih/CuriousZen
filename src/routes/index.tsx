@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Brain, Lock, RefreshCw, Settings2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast, Toaster } from "sonner";
 
 import { FactSettings } from "@/components/FactSettings";
@@ -62,7 +62,8 @@ const DEFAULT_PREFS: Prefs = { topic: "", nicheLevel: 3, tone: "playful", count:
 type Mode = "facts" | "quiz";
 
 function Index() {
-  const { language, t } = useLocale();
+  const { language, ready: localeReady, t } = useLocale();
+  const didHydrateApp = useRef(false);
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
   const [facts, setFacts] = useState<Fact[]>([]);
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
@@ -79,6 +80,9 @@ function Index() {
   const qc = useQueryClient();
 
   useEffect(() => {
+    if (!localeReady || didHydrateApp.current) return;
+    didHydrateApp.current = true;
+
     const a = loadAppearance();
     setAppearance(a);
     applyAppearance(a);
@@ -86,20 +90,32 @@ function Index() {
     const saved = loadPrefs();
     if (saved) setPrefs(saved);
     const batch = loadBatch();
-    if (saved && batch && batch.date === todayKey() && batch.prefsKey === prefsKey(saved)) {
+    if (
+      saved &&
+      batch &&
+      batch.date === todayKey() &&
+      batch.prefsKey === prefsKey(saved) &&
+      (batch.language ?? "en") === language
+    ) {
       setFacts(batch.facts);
       setShowSettings(false);
     } else if (saved) {
       setShowSettings(false);
     }
     const quiz = loadQuiz();
-    if (saved && quiz && quiz.date === todayKey() && quiz.prefsKey === prefsKey(saved)) {
+    if (
+      saved &&
+      quiz &&
+      quiz.date === todayKey() &&
+      quiz.prefsKey === prefsKey(saved) &&
+      (quiz.language ?? "en") === language
+    ) {
       setQuestions(quiz.questions);
     }
     registerVisit();
     maybeFireDailyReminder(loadReminder());
     setHydrated(true);
-  }, []);
+  }, [language, localeReady]);
 
   const changeAppearance = (a: Appearance) => {
     setAppearance(a);
@@ -142,7 +158,7 @@ function Index() {
       addFactsRead(res.facts.length);
       setShowSettings(false);
       savePrefs(p);
-      saveBatch({ date: todayKey(), prefsKey: prefsKey(p), facts: res.facts });
+      saveBatch({ date: todayKey(), prefsKey: prefsKey(p), language, facts: res.facts });
       if (user) {
         try {
           await recordSeenFacts(user.id, p.topic.trim(), res.facts);
@@ -178,7 +194,7 @@ function Index() {
       setQuestions(res.questions);
       addQuizTaken();
       savePrefs(p);
-      saveQuiz({ date: todayKey(), prefsKey: prefsKey(p), questions: res.questions });
+      saveQuiz({ date: todayKey(), prefsKey: prefsKey(p), language, questions: res.questions });
     },
     onError: (error) =>
       toast.error(
@@ -215,7 +231,7 @@ function Index() {
             <button
               key={value}
               type="button"
-               aria-label={t(value === "appearance" ? "look" : value)}
+              aria-label={t(value === "appearance" ? "look" : value)}
               onClick={() => openStudio(value)}
               className="grid size-9 place-items-center rounded-full border border-border transition-colors hover:bg-secondary"
             >
@@ -308,7 +324,7 @@ function Index() {
               className="flex items-center justify-center gap-2 rounded-2xl border border-border px-4 py-3 text-sm transition-colors hover:bg-secondary"
             >
               <Settings2 className="size-4" />
-              Tune
+              {t("tune")}
             </button>
           </div>
         )}

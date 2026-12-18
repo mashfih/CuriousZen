@@ -6,17 +6,19 @@ import { toast } from "sonner";
 import { lovable } from "@/integrations/lovable/index";
 import { supabase } from "@/integrations/supabase/client";
 import { clearSeenFacts, fetchSeenFacts, fetchUsername } from "@/lib/history";
+import { useLocale } from "@/lib/locale";
 
 const usernameToEmail = (u: string) => `${u.trim().toLowerCase()}@curiouszen.app`;
 
 type Props = { userId: string | null; onClose: () => void };
 
 export function AccountPanel({ userId, onClose }: Props) {
+  const { t } = useLocale();
   return (
     <div className="surface-glass relative mx-auto w-full max-w-sm rounded-4xl p-6">
       <button
         type="button"
-        aria-label="Close account panel"
+        aria-label={t("closeAccount")}
         onClick={onClose}
         className="absolute right-4 top-4 grid size-7 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-secondary"
       >
@@ -28,6 +30,7 @@ export function AccountPanel({ userId, onClose }: Props) {
 }
 
 function SignedOut() {
+  const { t } = useLocale();
   const [mode, setMode] = useState<"signin" | "signup">("signup");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -38,11 +41,11 @@ function SignedOut() {
     e.preventDefault();
     const handle = username.trim().toLowerCase();
     if (!/^[a-z0-9_]{3,24}$/.test(handle)) {
-      toast.error("Username: 3–24 letters, numbers or underscores.");
+      toast.error(t("usernameInvalid"));
       return;
     }
     if (password.length < 6) {
-      toast.error("Password needs at least 6 characters.");
+      toast.error(t("passwordShort"));
       return;
     }
     setBusy(true);
@@ -65,17 +68,17 @@ function SignedOut() {
               .update({ email: email.trim() })
               .eq("id", sess.user.id);
         }
-        toast.success(`Welcome, ${handle}.`);
+        toast.success(`${t("accountWelcome")}, ${handle}.`);
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email: usernameToEmail(handle),
           password,
         });
         if (error) throw error;
-        toast.success("Signed in.");
+        toast.success(t("signedInToast"));
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Something went wrong.");
+      toast.error(err instanceof Error ? err.message : t("accountError"));
     } finally {
       setBusy(false);
     }
@@ -85,25 +88,25 @@ function SignedOut() {
     const result = await lovable.auth.signInWithOAuth("google", {
       redirect_uri: window.location.origin,
     });
-    if (result.error) toast.error("Google sign-in failed.");
+    if (result.error) toast.error(t("googleFailed"));
   };
 
   return (
     <form onSubmit={submit} className="space-y-4">
       <div>
-        <p className="text-[11px] uppercase tracking-[0.2em] text-gold">Account</p>
+        <p className="text-[11px] uppercase tracking-[0.2em] text-gold">{t("account")}</p>
         <h2 className="mt-1 font-display text-xl">
-          {mode === "signup" ? "Pick a username" : "Welcome back"}
+          {mode === "signup" ? t("pickUsername") : t("welcomeBack")}
         </h2>
         <p className="mt-1 text-xs text-muted-foreground">
-          A username is all you need. Email is optional.
+          {t("usernameNote")}
         </p>
       </div>
 
       <input
         value={username}
         onChange={(e) => setUsername(e.target.value)}
-        placeholder="username"
+        placeholder={t("username")}
         autoComplete="username"
         className="w-full rounded-2xl border border-border bg-card/60 px-4 py-3 text-sm outline-none focus:border-primary"
       />
@@ -111,7 +114,7 @@ function SignedOut() {
         value={password}
         onChange={(e) => setPassword(e.target.value)}
         type="password"
-        placeholder="passphrase"
+        placeholder={t("passphrase")}
         autoComplete={mode === "signup" ? "new-password" : "current-password"}
         className="w-full rounded-2xl border border-border bg-card/60 px-4 py-3 text-sm outline-none focus:border-primary"
       />
@@ -120,7 +123,7 @@ function SignedOut() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           type="email"
-          placeholder="email (optional)"
+          placeholder={t("emailOptional")}
           autoComplete="email"
           className="w-full rounded-2xl border border-border bg-card/60 px-4 py-3 text-sm outline-none focus:border-primary"
         />
@@ -132,7 +135,7 @@ function SignedOut() {
         className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
       >
         {busy && <Loader2 className="size-4 animate-spin" />}
-        {mode === "signup" ? "Create account" : "Sign in"}
+        {mode === "signup" ? t("createAccount") : t("signIn")}
       </button>
 
       <button
@@ -140,7 +143,7 @@ function SignedOut() {
         onClick={google}
         className="w-full rounded-2xl border border-border px-4 py-3 text-sm transition-colors hover:bg-secondary"
       >
-        Continue with Google
+        {t("continueGoogle")}
       </button>
 
       <button
@@ -148,13 +151,14 @@ function SignedOut() {
         onClick={() => setMode(mode === "signup" ? "signin" : "signup")}
         className="w-full text-center text-xs text-muted-foreground underline-offset-4 hover:underline"
       >
-        {mode === "signup" ? "I already have a username" : "Create a new username"}
+        {mode === "signup" ? t("alreadyUsername") : t("createUsername")}
       </button>
     </form>
   );
 }
 
 function SignedIn({ userId }: { userId: string }) {
+  const { t } = useLocale();
   const qc = useQueryClient();
   const nameQuery = useQuery({ queryKey: ["username", userId], queryFn: () => fetchUsername(userId) });
   const historyQuery = useQuery({ queryKey: ["seen-facts"], queryFn: () => fetchSeenFacts() });
@@ -163,9 +167,9 @@ function SignedIn({ userId }: { userId: string }) {
     mutationFn: () => clearSeenFacts(userId),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["seen-facts"] });
-      toast.success("History cleared.");
+      toast.success(t("historyCleared"));
     },
-    onError: () => toast.error("Couldn't clear history."),
+    onError: () => toast.error(t("clearHistoryFailed")),
   });
 
   const history = historyQuery.data ?? [];
@@ -173,17 +177,17 @@ function SignedIn({ userId }: { userId: string }) {
   return (
     <div className="space-y-4">
       <div>
-        <p className="text-[11px] uppercase tracking-[0.2em] text-gold">Signed in</p>
+        <p className="text-[11px] uppercase tracking-[0.2em] text-gold">{t("signedIn")}</p>
         <h2 className="mt-1 font-display text-xl">{nameQuery.data ?? "…"}</h2>
         <p className="mt-1 text-xs text-muted-foreground">
-          {history.length} fact{history.length === 1 ? "" : "s"} seen — new batches skip these.
+          {history.length} {t("historyCount")}
         </p>
       </div>
 
       <div className="max-h-64 space-y-2 overflow-y-auto pr-1">
-        {historyQuery.isLoading && <p className="text-xs text-muted-foreground">Loading history…</p>}
+        {historyQuery.isLoading && <p className="text-xs text-muted-foreground">{t("loadingHistory")}</p>}
         {!historyQuery.isLoading && !history.length && (
-          <p className="text-xs text-muted-foreground">Nothing yet — generate a batch.</p>
+          <p className="text-xs text-muted-foreground">{t("nothingYet")}</p>
         )}
         {history.map((f) => (
           <div key={f.id} className="rounded-2xl border border-border bg-card/50 px-3 py-2.5">
@@ -203,7 +207,7 @@ function SignedIn({ userId }: { userId: string }) {
           className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-border px-4 py-3 text-sm transition-colors hover:bg-secondary disabled:opacity-40"
         >
           <Trash2 className="size-4" />
-          Clear history
+          {t("clearHistory")}
         </button>
         <button
           type="button"
@@ -215,7 +219,7 @@ function SignedIn({ userId }: { userId: string }) {
           className="flex items-center justify-center gap-2 rounded-2xl border border-border px-4 py-3 text-sm transition-colors hover:bg-secondary"
         >
           <LogOut className="size-4" />
-          Sign out
+          {t("signOut")}
         </button>
       </div>
     </div>

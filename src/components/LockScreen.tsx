@@ -82,7 +82,7 @@ export function LockScreen({ facts, index, onIndexChange, loading, topic }: Prop
       <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
         <span>{topic || t("yourTopic")}</span>
         <span>
-          {facts.length ? `${index + 1}/${facts.length}` : loading ? "loading" : "0/0"}
+          {facts.length ? `${index + 1}/${facts.length}` : loading ? t("loading") : "0/0"}
         </span>
       </div>
 
@@ -134,7 +134,7 @@ export function LockScreen({ facts, index, onIndexChange, loading, topic }: Prop
           onClick={() => onIndexChange(index - 1)}
           className="grid size-10 shrink-0 place-items-center rounded-full border border-border transition-colors hover:bg-secondary disabled:opacity-30"
         >
-          <ChevronLeft className="size-4" />
+          <ChevronLeft className="size-4 rtl:rotate-180" />
         </button>
 
         <div className="min-w-0 flex-1">
@@ -176,7 +176,7 @@ export function LockScreen({ facts, index, onIndexChange, loading, topic }: Prop
           onClick={() => onIndexChange(index + 1)}
           className="grid size-10 shrink-0 place-items-center rounded-full border border-border transition-colors hover:bg-secondary disabled:opacity-30"
         >
-          <ChevronRight className="size-4" />
+          <ChevronRight className="size-4 rtl:rotate-180" />
         </button>
       </div>
 
